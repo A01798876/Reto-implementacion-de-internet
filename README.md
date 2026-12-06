@@ -88,11 +88,6 @@ flowchart LR
 
 > **¿Por qué HTTP y no MQTT?** Al inicio se contempló MQTT, pero se eligió HTTP POST por su compatibilidad con la ESP32-C3 y con el servidor local en XAMPP. Esto simplificó la infraestructura y permite recibir una respuesta del servidor por cada envío (HTTP 201 cuando se guarda correctamente).
 
-<!-- Opcional: diagrama general de la presentación -->
-<p align="center">
-  <img src="docs/img/arquitectura.png" alt="Arquitectura general" width="700">
-</p>
-
 ## 🔌 Hardware
 
 | Componente | Variable | Protocolo | Dirección / pin |
@@ -109,13 +104,6 @@ flowchart LR
 - Los sensores I2C y la OLED trabajan a 3.3 V; la ESP32-C3 y el GPS se alimentan a 5 V. Todos comparten tierra (GND).
 - Mediciones con multímetro: salida del elevador 5 V, ESP32-C3 5.04 V, GPS 4.99 V.
 - El prototipo pasó de protoboard a **placa perforada con soldadura** y se montó en una **carcasa impresa en 3D** para la muñeca.
-
-<!-- Agrega aquí las vistas de Fritzing -->
-<p align="center">
-  <img src="docs/img/fritzing-protoboard.png" alt="Vista protoboard" width="31%">
-  <img src="docs/img/fritzing-esquematico.png" alt="Esquemático" width="31%">
-  <img src="docs/img/fritzing-pcb.png" alt="Propuesta de PCB" width="31%">
-</p>
 
 ## 💻 Firmware y formato de datos
 
@@ -172,10 +160,6 @@ ORDER BY fecha DESC, hora DESC
 LIMIT 10;
 ```
 
-<p align="center">
-  <img src="docs/img/diagrama-er.png" alt="Modelo entidad-relación" width="800">
-</p>
-
 ## 📊 Dashboard y alertas
 
 El dashboard de Grafana está pensado para el **cuidador**, para que no tenga que revisar tablas de la base de datos. Incluye:
@@ -201,9 +185,6 @@ La detección se hace en el código de la ESP32-C3, así que la advertencia apar
 
 > Para las pruebas se bajó temporalmente el umbral mínimo de temperatura a 20 °C. Esos valores son de demostración y no son valores clínicos.
 
-<p align="center">
-  <img src="docs/img/dashboard.png" alt="Dashboard en Grafana" width="800">
-</p>
 
 ## 😴 Monitoreo de descanso
 
@@ -285,7 +266,7 @@ Reto-implementacion-de-internet/
 - Algoritmo experimental de descanso con registro de sesiones.
 - Prototipo portátil con batería y carcasa impresa en 3D.
 
-🎥 **Video de demostración:** [Ver en Google Drive](https://drive.google.com/drive/folders/1OEWUjHveLEJbOXB0Qqh_E2goC2qpLjB4)
+🎥 **Video de demostración:** [Ver en Youtube](https://www.youtube.com/shorts/jt0gkQJjDbQ)
 
 ## ⚠️ Limitaciones y trabajo a futuro
 
