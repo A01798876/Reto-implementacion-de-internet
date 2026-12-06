@@ -46,11 +46,6 @@ Mide frecuencia cardíaca, oxígeno en sangre, temperatura de la piel, movimient
 
 Muchas familias necesitan saber cómo se encuentra un adulto mayor sin estar con él todo el tiempo. **RetoWearable** es un prototipo de pulsera inteligente que registra de forma continua sus signos básicos, guarda el historial en una base de datos y avisa al cuidador cuando una medición sale de lo esperado.
 
-<!-- Reemplaza la ruta por una foto real del prototipo terminado -->
-<p align="center">
-  <img src="docs/img/prototipo-final.jpg" alt="Prototipo físico del wearable" width="500">
-</p>
-
 ## ✨ Características
 
 - 💓 **Frecuencia cardíaca** y 🫁 **saturación de oxígeno (SpO₂ estimada)** con el MAX30102.
