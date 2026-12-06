@@ -1,341 +1,352 @@
 <div align="center">
 
-# 🩺 Monitoreo de Salud para Adultos Mayores con IoT
+# 🩺 RetoWearable
 
-### Dispositivo wearable de muñeca con sensores biomédicos, almacenamiento de datos y alertas en tiempo real
+### Wearable IoT para el monitoreo de adultos mayores
 
-![Estado](https://img.shields.io/badge/Estado-Etapa%202%20completada-success)
-![Microcontrolador](https://img.shields.io/badge/Microcontrolador-ESP32-blue)
-![Protocolo](https://img.shields.io/badge/Protocolo-MQTT-purple)
-![Base de datos](https://img.shields.io/badge/Series%20de%20tiempo-InfluxDB%202.0-22ADF6)
-![Dashboard](https://img.shields.io/badge/Dashboard-Grafana-F46800)
+Mide frecuencia cardíaca, oxígeno en sangre, temperatura de la piel, movimiento y ubicación, y los envía por Wi-Fi a una base de datos para que un cuidador los consulte en un dashboard con alertas.
 
-**Tecnológico de Monterrey** · Implementación del Internet de las cosas · Equipo 9
+![ESP32-C3](https://img.shields.io/badge/MCU-ESP32--C3-E7352C?logo=espressif&logoColor=white)
+![Arduino](https://img.shields.io/badge/Firmware-Arduino%20IDE%20(C%2B%2B)-00979D?logo=arduino&logoColor=white)
+![PHP](https://img.shields.io/badge/Backend-PHP%20%2B%20Apache-777BB4?logo=php&logoColor=white)
+![MariaDB](https://img.shields.io/badge/BD-MariaDB-003545?logo=mariadb&logoColor=white)
+![Grafana](https://img.shields.io/badge/Dashboard-Grafana-F46800?logo=grafana&logoColor=white)
+![Telegram](https://img.shields.io/badge/Alertas-Telegram-26A5E4?logo=telegram&logoColor=white)
+![Estado](https://img.shields.io/badge/Estado-Prototipo%20terminado-brightgreen)
+
+**Tecnológico de Monterrey · Implementación del Internet de las cosas · Equipo 9**
 
 </div>
 
 ---
 
-## 📋 Descripción
+## 📑 Contenido
 
-Este proyecto propone un sistema de **Internet de las Cosas (IoT)** para el cuidado de la salud de **adultos mayores**. Consiste en un dispositivo portátil, con forma de reloj o pulsera, que mide variables fisiológicas clave de la persona que lo porta.
-
-Los datos se envían de forma inalámbrica a un servidor, donde se almacenan para consultar su historial y se muestran en una aplicación y un dashboard. Si algún valor sale del rango esperado, el sistema **envía una alerta** para avisar de un posible peligro.
-
-La aplicación tiene **dos tipos de usuario**:
-
-- 👵 **Adulto mayor:** usa la pulsera y consulta su propia información de salud.
-- 👨‍👩‍👧 **Cuidador o familiar:** supervisa la salud de uno o más adultos mayores y recibe alertas cuando algún valor sale de su rango normal.
-
-## 🎯 Objetivo
-
-Monitorear de forma continua el estado de salud de una persona mayor y detectar a tiempo situaciones de riesgo, mediante un dispositivo wearable de bajo costo, con registro histórico y alertas automáticas.
-
----
-
-## 🧪 Variables biomédicas y sensores
-
-El sistema adquiere **cuatro variables fisiológicas** mediante **tres sensores**:
-
-| Variable | Descripción | Sensor |
-|---|---|---|
-| ❤️ Frecuencia cardíaca (BPM) | Ritmo cardíaco por minuto | **MAX30102** |
-| 🩸 Saturación de oxígeno (%SpO₂) | Porcentaje de hemoglobina oxigenada en la sangre | **MAX30102** |
-| 🌡️ Temperatura de la piel (°C) | Monitoreo térmico para detectar fiebre o hipotermia | **LM75BD** |
-| 😴 Calidad del sueño y movimiento | Actividad motora medida por aceleración durante el descanso | **MPU6050** (pendiente de integrar) |
-
-> 🔄 **Cambio respecto a la Etapa 1:** el sensor de temperatura **DS18B20** fue sustituido por el **LM75BD**, debido a su disponibilidad y a su compatibilidad con la comunicación I²C, la misma que usa el MAX30102.
+1. [Descripción](#-descripción)
+2. [Características](#-características)
+3. [Arquitectura](#-arquitectura)
+4. [Hardware](#-hardware)
+5. [Firmware y formato de datos](#-firmware-y-formato-de-datos)
+6. [Base de datos](#-base-de-datos)
+7. [Dashboard y alertas](#-dashboard-y-alertas)
+8. [Monitoreo de descanso](#-monitoreo-de-descanso)
+9. [Instalación y uso](#-instalación-y-uso)
+10. [Estructura del repositorio](#-estructura-del-repositorio)
+11. [Resultados](#-resultados)
+12. [Limitaciones y trabajo a futuro](#-limitaciones-y-trabajo-a-futuro)
+13. [Análisis financiero](#-análisis-financiero)
+14. [Sustentabilidad (ODS)](#-sustentabilidad-ods)
+15. [Evolución del proyecto](#-evolución-del-proyecto)
+16. [Equipo](#-equipo)
+17. [Aviso importante](#-aviso-importante)
 
 ---
 
-## 🏗️ Arquitectura del sistema
+## 📖 Descripción
 
-El sistema se organiza en **cuatro capas**:
+Muchas familias necesitan saber cómo se encuentra un adulto mayor sin estar con él todo el tiempo. **RetoWearable** es un prototipo de pulsera inteligente que registra de forma continua sus signos básicos, guarda el historial en una base de datos y avisa al cuidador cuando una medición sale de lo esperado.
 
-| Capa | Componente | Tecnología | Función |
-|---|---|---|---|
-| 1. Percepción | Sensores | MAX30102, LM75BD, MPU6050 | Obtienen SpO₂, frecuencia cardíaca, temperatura y movimiento durante el sueño |
-| 2. Red | Microcontrolador y conexión | ESP32 + Wi-Fi + MQTT | Recibe los datos de los sensores, los organiza en **JSON** y los envía de forma inalámbrica |
-| 3. Procesamiento | Broker y bases de datos | Mosquitto + InfluxDB 2.0 + base relacional | Mosquitto recibe los datos; InfluxDB guarda las mediciones y la base relacional el resto de la información |
-| 4. Aplicación | Dashboard y alertas | Grafana + Telegram | Visualiza las mediciones, muestra el historial y envía alertas fuera de rango |
+<!-- Reemplaza la ruta por una foto real del prototipo terminado -->
+<p align="center">
+  <img src="docs/img/prototipo-final.jpg" alt="Prototipo físico del wearable" width="500">
+</p>
 
-### 🔄 Flujo de datos
+## ✨ Características
+
+- 💓 **Frecuencia cardíaca** y 🫁 **saturación de oxígeno (SpO₂ estimada)** con el MAX30102.
+- 🌡️ **Temperatura superficial de la piel** con el LM75BD.
+- 🏃 **Movimiento y reposo** con el MPU6050.
+- 📍 **Ubicación** con el GPS NEO-6M (solo funciona en exteriores).
+- 📟 **Pantalla OLED** con mediciones y alertas locales, aunque falle la red.
+- 📡 Envío por **Wi-Fi con HTTP POST** en formato **JSON**, protegido con la cabecera `X-API-Key`.
+- 🗄️ Base de datos relacional **RetoWearable** en tercera forma normal, pensada para varios dispositivos y usuarios.
+- 📊 **Dashboard en Grafana** para el cuidador.
+- 🚨 **Alertas por Telegram** (con aviso de alerta y de resolución).
+- 😴 **Detección experimental de sesiones de descanso** a partir del movimiento.
+- 🔋 Alimentación portátil con batería LiPo y carcasa impresa en 3D.
+
+## 🏗️ Arquitectura
+
+El sistema se divide en cinco etapas: sensado, procesamiento, conectividad, almacenamiento y visualización.
 
 ```mermaid
 flowchart LR
-    A["🩺 Dispositivo portátil<br/>MAX30102 · LM75BD · MPU6050"] --> B["📟 ESP32<br/>Lee los datos y genera JSON"]
-    B -- "Wi-Fi" --> C["📡 Broker MQTT<br/>Mosquitto"]
-    C --> D[("🗄️ InfluxDB 2.0<br/>+ base relacional")]
-    D --> E["📊 Dashboard<br/>Grafana"]
-    E --> F["📈 Indicadores"]
-    E --> G["🚨 Alertas<br/>Telegram"]
+    subgraph W["Wearable"]
+        S["Sensores<br/>MAX30102 · LM75BD<br/>MPU6050 · GPS NEO-6M"] --> E["ESP32-C3<br/>valida, calcula alertas<br/>y arma el JSON"]
+        E --> O["Pantalla OLED"]
+    end
+    E -- "Wi-Fi · HTTP POST<br/>JSON + X-API-Key" --> P["Apache + PHP<br/>(XAMPP)"]
+    P -- "PDO" --> D[("MariaDB<br/>RetoWearable")]
+    D --> G["Grafana<br/>dashboard"]
+    G -- "alertas" --> T["Telegram<br/>AlertasBot"]
+    D --> M["monitor_sueno_final.php<br/>sesiones de descanso"]
+    M --> D
 ```
 
----
-
-## 🔌 Montaje y conexiones (Etapa 2)
-
-Los sensores se conectaron al ESP32 mediante el protocolo **I²C**, compartiendo el mismo bus (pines **GPIO 21** para datos y **GPIO 22** para reloj), la alimentación de 3.3 V y la tierra.
-
-| Componente | Pin del sensor | Conexión ESP32 |
-|---|---|---|
-| MAX30102 | VIN | 3V3 |
-| MAX30102 | GND | GND |
-| MAX30102 | SDA | GPIO 21 |
-| MAX30102 | SCL | GPIO 22 |
-| LM75BD | VCC | 3V3 |
-| LM75BD | GND | GND |
-| LM75BD | SDA | GPIO 21 |
-| LM75BD | SCL | GPIO 22 |
-| LM75BD | OS | Sin conectar |
-
-**Materiales utilizados:** ESP32 NodeMCU-32S, sensor MAX30102 (MH-ET LIVE), sensor de temperatura LM75BD, protoboard, cables jumper, cable USB-C de datos, computadora con Arduino IDE 2.3.10 y un celular como punto de acceso WiFi.
-
-> El borrador del diagrama de conexiones también contempla el **MPU6050** (dirección propuesta `0x68`) y un módulo **GPS NEO-6M** por UART, ambos aún sin probar o en pruebas.
-
----
-
-## 🧪 Pruebas realizadas (Etapa 2)
-
-### 1️⃣ Detección de sensores por I²C
-
-Un programa de escaneo con la biblioteca `Wire.h` confirmó que el ESP32 reconoce ambos sensores:
-
-| Sensor | Dirección I²C |
+| Bloque | Tecnología |
 |---|---|
-| LM75BD | `0x48` |
-| MAX30102 | `0x57` |
+| Sensado | MAX30102, LM75BD, MPU6050, GPS NEO-6M |
+| Procesamiento | ESP32-C3 programada en C++ con Arduino IDE |
+| Conectividad | Wi-Fi, HTTP POST, JSON, `X-API-Key` |
+| Almacenamiento | Apache y PHP (PDO) con MariaDB, en XAMPP |
+| Visualización | Grafana y alertas por Telegram |
 
-### 2️⃣ Lectura simultánea de luz roja, infrarroja y temperatura
+> **¿Por qué HTTP y no MQTT?** Al inicio se contempló MQTT, pero se eligió HTTP POST por su compatibilidad con la ESP32-C3 y con el servidor local en XAMPP. Esto simplificó la infraestructura y permite recibir una respuesta del servidor por cada envío (HTTP 201 cuando se guarda correctamente).
 
-Con la biblioteca *SparkFun MAX3010x* y la lectura del registro de temperatura del LM75BD, se obtuvieron datos de ambos sensores al mismo tiempo. Ejemplo de una lectura con el dedo cerca del sensor:
+<!-- Opcional: diagrama general de la presentación -->
+<p align="center">
+  <img src="docs/img/arquitectura.png" alt="Arquitectura general" width="700">
+</p>
 
-| Variable | Valor registrado |
-|---|---|
-| Luz roja (Red) | 53,580 |
-| Luz infrarroja (IR) | 85,818 |
-| Temperatura | 25.125 °C |
+## 🔌 Hardware
 
-> ⚠️ Las lecturas del MAX30102 son intensidades ópticas digitalizadas: todavía **no** son frecuencia cardíaca ni SpO₂. La temperatura del LM75BD corresponde a la del sensor, **no** a la temperatura corporal del usuario.
+| Componente | Variable | Protocolo | Dirección / pin |
+|---|---|---|---|
+| ESP32-C3 | Microcontrolador | — | — |
+| MAX30102 | Frecuencia cardíaca y SpO₂ | I2C | `0x57` |
+| LM75BD | Temperatura de la piel | I2C | `0x48` |
+| MPU6050 | Movimiento y reposo | I2C | `0x68` |
+| Pantalla OLED 128×64 | Visualización local | I2C | `0x3C` |
+| GPS NEO-6M | Latitud y longitud | UART | TX del GPS → RX de la ESP32-C3 |
+| Batería LiPo 3.7 V + módulo de carga/elevador | Alimentación | — | Salida de 5 V |
 
-### 3️⃣ Análisis del ruido de la señal del MAX30102
+- **Bus I2C compartido:** `SDA = GPIO4`, `SCL = GPIO5`.
+- Los sensores I2C y la OLED trabajan a 3.3 V; la ESP32-C3 y el GPS se alimentan a 5 V. Todos comparten tierra (GND).
+- Mediciones con multímetro: salida del elevador 5 V, ESP32-C3 5.04 V, GPS 4.99 V.
+- El prototipo pasó de protoboard a **placa perforada con soldadura** y se montó en una **carcasa impresa en 3D** para la muñeca.
 
-| Condición | Red | IR |
-|---|---|---|
-| Sin dedo | 561 – 688 | 330 – 677 |
-| Dedo apoyado y quieto | 98,496 | 104,899 – 113,878 |
-| Dedo en movimiento | 3,253 – 108,049 | 11,597 – 120,185 |
+<!-- Agrega aquí las vistas de Fritzing -->
+<p align="center">
+  <img src="docs/img/fritzing-protoboard.png" alt="Vista protoboard" width="31%">
+  <img src="docs/img/fritzing-esquematico.png" alt="Esquemático" width="31%">
+  <img src="docs/img/fritzing-pcb.png" alt="Propuesta de PCB" width="31%">
+</p>
 
-Con el dedo quieto la señal es relativamente estable; con movimiento aparecen cambios bruscos (**artefactos de movimiento**). Por ello se considera necesario aplicar **filtrado digital** y diseñar una **sujeción** que reduzca el desplazamiento del sensor.
+## 💻 Firmware y formato de datos
 
-### 4️⃣ Conectividad WiFi y HTTP
+La ESP32-C3 inicializa los sensores, comprueba que cada lectura sea válida, calcula las variables de movimiento, detecta condiciones de alerta y envía un JSON cada cierto intervalo. Cada medición trae un indicador de validez, y cuando no hay una lectura confiable se envía `null` para que un dato inexistente no se confunda con uno real.
 
-- El ESP32 se conectó a una red WiFi de 2.4 GHz (un celular como punto de acceso) y mostró su dirección IP en el monitor serial.
-- Con la biblioteca `WebServer.h` se levantó un servidor HTTP. Desde el navegador y desde PowerShell se obtuvo la respuesta `HTTP/1.1 200 OK`, lo que confirma la comunicación por la red local.
+Ejemplo resumido del mensaje:
 
-### 📡 ¿Por qué WiFi?
-
-| Tecnología | Ventajas | Limitaciones |
-|---|---|---|
-| **WiFi 802.11 b/g/n** | Conectividad IP, buena velocidad, fácil integración con plataformas IoT | Mayor consumo energético y dependencia de una red |
-| Bluetooth Low Energy | Bajo consumo, adecuado para wearables | Requiere un dispositivo cercano o pasarela para acceder a internet |
-| LoRa | Largo alcance y bajo consumo | Menor velocidad de datos e infraestructura compatible |
-| WiFi 802.11ac | Mayor capacidad de transmisión | No es compatible con el ESP32 utilizado |
-
-Para esta etapa se eligió WiFi por su facilidad de conexión y su compatibilidad con la arquitectura planteada (broker MQTT y dashboard). BLE podría ser más conveniente para reducir el consumo en una versión final.
-
----
-
-## 🗄️ Diseño de la base de datos
-
-El diseño completo está en [`docs/Base_de_datos_del_RETO.pdf`] (diagrama ER, modelo relacional, diccionario de datos y consultas). Resumen:
-
-### Entidades
-
-| Entidad | Descripción |
-|---|---|
-| `ADULTO_MAYOR` | Usuario que lleva la pulsera; guarda sus datos de acceso, fecha de nacimiento y el identificador anónimo de su pulsera |
-| `CUIDADOR` | Usuario que supervisa a uno o más adultos mayores; guarda su identificador de Telegram para recibir alertas |
-| `MEDICION` | Lectura enviada por la pulsera: frecuencia cardíaca, SpO₂, temperatura de la piel y movimiento |
-| `SESION_SUENO` | Resumen de cada periodo de sueño (inicio, fin, despertares y calidad) |
-| `UMBRAL` | Rango normal de cada variable para cada adulto mayor (entidad débil) |
-| `ALERTA` | Evento generado cuando un valor sale de rango o la pulsera deja de enviar datos |
-| `UBICACION` *(opcional)* | Posición GPS registrada, solo en exteriores |
-| `ZONA_SEGURA` *(opcional)* | Área (casa o asilo) cuya salida genera una alerta |
-
-### Diagrama entidad-relación (resumen)
-
-```mermaid
-erDiagram
-    CUIDADOR }o--o{ ADULTO_MAYOR : supervisa
-    ADULTO_MAYOR ||--o{ MEDICION : mide
-    ADULTO_MAYOR ||--o{ SESION_SUENO : duerme
-    ADULTO_MAYOR ||--o{ UMBRAL : define
-    ADULTO_MAYOR ||--o{ ALERTA : genera
-    MEDICION |o--o{ ALERTA : origina
-    ADULTO_MAYOR ||..o{ UBICACION : reporta
-    ADULTO_MAYOR ||..o{ ZONA_SEGURA : delimita
-
-    ADULTO_MAYOR {
-        INT id_adulto_mayor PK
-        VARCHAR nombre
-        VARCHAR correo UK
-        VARCHAR contrasena_hash
-        DATE fecha_nacimiento
-        CHAR uuid_dispositivo UK
-    }
-    CUIDADOR {
-        INT id_cuidador PK
-        VARCHAR nombre
-        VARCHAR correo UK
-        VARCHAR contrasena_hash
-        VARCHAR telegram_chat_id
-    }
-    MEDICION {
-        BIGINT id_medicion PK
-        INT id_adulto_mayor FK
-        DATETIME fecha_hora
-        SMALLINT frecuencia_cardiaca
-        DECIMAL spo2
-        DECIMAL temperatura_piel
-        DECIMAL nivel_movimiento
-    }
-    SESION_SUENO {
-        INT id_sesion PK
-        INT id_adulto_mayor FK
-        DATETIME hora_inicio
-        DATETIME hora_fin
-        SMALLINT num_despertares
-        VARCHAR calidad_sueno
-    }
-    UMBRAL {
-        INT id_adulto_mayor PK, FK
-        VARCHAR variable PK
-        DECIMAL valor_minimo
-        DECIMAL valor_maximo
-    }
-    ALERTA {
-        INT id_alerta PK
-        INT id_adulto_mayor FK
-        BIGINT id_medicion FK
-        VARCHAR tipo_alerta
-        DATETIME fecha_hora
-        VARCHAR estado
-        DECIMAL valor_registrado
-    }
-    UBICACION {
-        BIGINT id_ubicacion PK
-        INT id_adulto_mayor FK
-        DATETIME fecha_hora
-        DECIMAL latitud
-        DECIMAL longitud
-    }
-    ZONA_SEGURA {
-        INT id_zona PK
-        INT id_adulto_mayor FK
-        DECIMAL latitud_centro
-        DECIMAL longitud_centro
-        SMALLINT radio_m
-    }
+```json
+{
+  "device_id": "wearable-esp32c3-01",
+  "demo_mode": false,
+  "tiempo_s": 120,
+  "temp_c": 32.125,
+  "temp_valida": true,
+  "bpm": 75.2,
+  "bpm_valido": true,
+  "spo2_estimado": 97,
+  "spo2_valido": true,
+  "actividad_pct": 4.0,
+  "indice_reposo_pct": 83.3,
+  "gps_valido": true,
+  "latitud": 19.595000,
+  "longitud": -99.228000,
+  "satelites": 7,
+  "alerta_wearable": false
+}
 ```
 
-> Las líneas punteadas indican el **módulo de ubicación**, opcional y en pruebas.
+> Existe un **modo de demostración** que puede estimar mediciones faltantes con el promedio de las últimas cinco lecturas. Esos datos se mantienen separados de las mediciones reales (`demo_mode`).
 
-### Decisiones principales del diseño
+## 🗄️ Base de datos
 
-- Cada adulto mayor usa **una sola pulsera**, por lo que no existe una entidad `PULSERA`: su identificador anónimo (`uuid_dispositivo`) se guarda en `ADULTO_MAYOR`.
-- Los **promedios y tendencias no se guardan**: se calculan al mostrarlos, con una consulta o en el programa de la aplicación.
-- La **edad** y la **duración del sueño** son atributos derivados: se calculan a partir de otros campos.
-- Las alertas se envían por **Telegram** a todos los cuidadores que supervisan al adulto mayor.
-- Los **rangos de alerta** son configurables por persona. Como referencia general: SpO₂ normal de 95 % o más (atención por debajo de 92 %) y frecuencia cardíaca en reposo de 60 a 100 lpm. Los límites de temperatura de la piel se definirán con pruebas del equipo.
-- Para evitar falsas alarmas, solo se alerta cuando el valor se mantiene fuera de rango durante varias lecturas seguidas (por ejemplo, 5 minutos).
-- **Implementación:** las mediciones de alta frecuencia (`MEDICION`) se guardarán en **InfluxDB**, identificadas por el `uuid_dispositivo`; el resto de las tablas, en una base relacional.
+La base **RetoWearable** (MariaDB) está en 3NF y se diseñó como si fuera un producto a escala: varios dispositivos, cada uno con distintos sensores, asignados a un adulto mayor y supervisados por cuidadores. Todo lo registra un **sensor**: mediciones, alertas, ubicación y sesiones de sueño.
 
-### 📱 Qué mostrará la aplicación
-
-| Vista | Contenido |
+| Grupo | Tablas |
 |---|---|
-| **Adulto mayor** | Interfaz simple y de letra grande: semáforo de estado (verde, amarillo o rojo), valores actuales, resumen de la noche, comparación de hoy contra ayer y estado de la pulsera |
-| **Cuidador o familiar** | Tarjeta de resumen con semáforo, gráficas por día, semana y mes con banda de rango normal, comparación contra la línea base de la persona, máximos y mínimos con su hora, historial de alertas y lista de adultos mayores supervisados |
+| Dispositivos | `ModeloDispositivo`, `Dispositivo`, `TipoSensor`, `ModeloSensor`, `Sensor` |
+| Usuarios | `AdultoMayor`, `Cuidador`, `Supervision`, `Asignacion` |
+| Mediciones | `MedicionFc`, `MedicionSpo2`, `MedicionTemperatura`, `MedicionMovimiento`, `Ubicacion` |
+| Sueño | `SesionSueno` |
+| Alertas | `AlertaFc`, `AlertaSpo2`, `AlertaTemperatura`, `AlertaWearable` |
+| Configuración | `Umbral` |
 
-**Indicadores del dashboard:** frecuencia cardíaca, SpO₂, temperatura, horas y calidad de sueño, y número de alertas del periodo.
+Ejemplo de consultas:
 
-> ⚠️ **Precaución técnica:** el MAX30102 está diseñado para el dedo. En la muñeca las lecturas de SpO₂ y pulso son menos estables, sobre todo con movimiento, por lo que el programa descartará las lecturas dudosas antes de guardarlas o calcular promedios. El sueño se estima solo por movimiento: es un indicador orientativo, no un estudio clínico.
+```sql
+-- Últimas sesiones de descanso
+SELECT * FROM SesionSueno ORDER BY hora_inicio DESC;
 
----
+-- Últimas mediciones de SpO2
+SELECT id_sensor, fecha, hora, spo2
+FROM MedicionSpo2
+ORDER BY fecha DESC, hora DESC
+LIMIT 10;
+```
 
-## ⌚ Prototipo wearable
+<p align="center">
+  <img src="docs/img/diagrama-er.png" alt="Modelo entidad-relación" width="800">
+</p>
 
-El dispositivo está pensado para colocarse **en la muñeca**, en forma de reloj o pulsera. Por ahora es un **prototipo sencillo en protoboard**, con los componentes visibles para facilitar las pruebas y las conexiones.
+## 📊 Dashboard y alertas
 
-- **ESP32:** se ubica en la parte principal del dispositivo.
-- **MAX30102 y LM75BD:** deben estar en contacto con la piel para medir frecuencia cardíaca, SpO₂ y temperatura.
-- **MPU6050:** va fijo dentro del reloj para registrar los movimientos relacionados con la calidad del sueño.
-- **Cableado:** corto y ordenado.
-- **Alimentación:** batería recargable **LiPo**, para uso portátil.
+El dashboard de Grafana está pensado para el **cuidador**, para que no tenga que revisar tablas de la base de datos. Incluye:
 
-<!-- Cuando subas imágenes a docs/img/, descomenta y ajusta las siguientes líneas -->
-<!-- <p align="center"><img src="docs/img/prototipo.png" alt="Prototipo wearable" width="600"></p> -->
-<!-- <p align="center"><img src="docs/img/montaje.jpg" alt="Montaje de los sensores en protoboard" width="600"></p> -->
+- Saturación de oxígeno (referencia: 95 % o más es normal; por debajo de 92 % requiere atención).
+- Pulso en latidos por minuto.
+- Temperatura de la piel a lo largo del tiempo.
+- Horas de sueño de la noche anterior y sueño promedio de las últimas 7 noches.
+- Alertas de las últimas 24 horas y alertas por tipo.
+- Promedios de pulso, oxígeno y temperatura de los últimos 7 días.
+- Mapa con la última ubicación registrada.
 
----
+**Alertas**
 
-## 🧰 Tecnologías utilizadas
-
-| Categoría | Tecnología |
+| Tipo | Condición |
 |---|---|
-| Hardware | ESP32 NodeMCU-32S, MAX30102, LM75BD, MPU6050, batería LiPo |
-| Módulo opcional | GPS NEO-6M (UART), en pruebas |
-| Comunicación | I²C, Wi-Fi, MQTT, HTTP, JSON |
-| Broker | Eclipse Mosquitto |
-| Bases de datos | InfluxDB 2.0 (series de tiempo) y base relacional |
-| Visualización | Grafana |
-| Alertas | Telegram |
-| Desarrollo | Arduino IDE 2.3.10, bibliotecas `Wire.h`, `WiFi.h`, `WebServer.h` y *SparkFun MAX3010x* |
+| Frecuencia cardíaca | Medición válida fuera del intervalo configurado |
+| Saturación de oxígeno | Medición válida por debajo del umbral |
+| Temperatura | Medición válida fuera de los límites |
+| Técnica | Ausencia persistente de mediciones válidas |
 
----
+La detección se hace en el código de la ESP32-C3, así que la advertencia aparece en la **OLED** aunque falle la conexión. Las alertas guardadas en la base activan avisos por **Telegram** (`AlertasBot`), con mensajes de alerta y de resolución.
 
-## 📂 Estructura del repositorio
+> Para las pruebas se bajó temporalmente el umbral mínimo de temperatura a 20 °C. Esos valores son de demostración y no son valores clínicos.
+
+<p align="center">
+  <img src="docs/img/dashboard.png" alt="Dashboard en Grafana" width="800">
+</p>
+
+## 😴 Monitoreo de descanso
+
+Algoritmo experimental basado en el MPU6050:
+
+```
+Actividad (%) = muestras con movimiento / muestras totales × 100
+```
+
+Una ventana con menos de **5 %** de actividad se considera de baja actividad. Un programa PHP ejecutado en la terminal del servidor analiza los registros nuevos y guarda en `SesionSueno` el inicio, el fin y el número de posibles interrupciones.
+
+| Parámetro | Modo normal | Modo prueba |
+|---|---|---|
+| Umbral de actividad | 5 % | 5 % |
+| Inicio del descanso | 600 s | 60 s |
+| Fin del descanso | 120 s | 30 s |
+| Intervalo entre registros | 10 s | 10 s |
+
+Es una aproximación basada en movimiento, **no** una herramienta clínica.
+
+## 🚀 Instalación y uso
+
+### Requisitos
+
+- Arduino IDE con soporte para placas ESP32 y las librerías de los sensores usados (MAX30102, LM75BD, MPU6050, OLED y GPS).
+- [XAMPP](https://www.apachefriends.org/) (Apache, PHP y MariaDB).
+- Grafana con la base de datos MariaDB como fuente de datos.
+- Un bot de Telegram para las alertas.
+- La computadora que hace de servidor y el wearable deben estar en la **misma red local**.
+
+### Pasos
+
+1. **Clona el repositorio**
+   ```bash
+   git clone https://github.com/<tu-usuario>/Reto-implementacion-de-internet.git
+   ```
+2. **Base de datos:** inicia Apache y MariaDB en XAMPP, abre phpMyAdmin e importa el script SQL de la base `RetoWearable`.
+3. **Backend:** copia la carpeta con los archivos PHP (por ejemplo `recibir_temperatura.php`) a `htdocs/wearable/` de XAMPP.
+4. **Credenciales:** define la contraseña de MariaDB como variable de entorno y la clave de la API; no las subas al repositorio.
+   ```bash
+   export WEARABLE_DB_PASSWORD="tu_contraseña"
+   ```
+5. **Firmware:** abre el `.ino` en Arduino IDE y configura el nombre y contraseña del Wi-Fi, la IP de la computadora servidora y la clave `X-API-Key`. Selecciona la placa ESP32-C3 y carga el programa.
+6. **Verifica:** en el monitor serial debes ver el JSON y la respuesta `HTTP 201`; después comprueba los registros en phpMyAdmin.
+7. **Descanso (opcional):**
+   ```bash
+   /Applications/XAMPP/xamppfiles/bin/php monitor_sueno_final.php prueba
+   ```
+   El argumento `prueba` usa los tiempos reducidos del modo de prueba.
+8. **Dashboard:** en Grafana crea los paneles con consultas SQL sobre las tablas de RetoWearable y configura las alertas hacia Telegram.
+
+> ⚠️ **Seguridad:** nunca publiques contraseñas, claves de API, tokens del bot de Telegram ni la red Wi-Fi en el repositorio. Usa archivos de configuración de ejemplo (`config.example.h`) y agrega los reales al `.gitignore`.
+
+## 📁 Estructura del repositorio
+
+> Ajusta esta sección a la estructura real de tu repositorio.
 
 ```
 Reto-implementacion-de-internet/
 ├── README.md
-└── docs/
-    ├── Cierre_de_ETAPA_1_del_RETO.pdf
-    ├── Cierre_de_ETAPA_2_del_RETO.pdf
-    └── Base_de_datos_del_RETO.pdf
+├── firmware/            # Código de la ESP32-C3 (Arduino IDE)
+├── backend/             # Archivos PHP (recepción de datos y monitor de descanso)
+├── database/            # Script SQL y diagramas ER / modelo relacional
+├── dashboard/           # Exportación del dashboard de Grafana
+├── hardware/            # Fritzing, esquemáticos y modelos 3D de la carcasa
+├── docs/
+│   ├── img/             # Imágenes usadas en este README
+│   └── entregables/     # Etapas 1 a 4 y reporte final (PDF)
+└── .gitignore
 ```
 
-> La estructura se irá ampliando conforme avance el proyecto (código del ESP32, configuración de Mosquitto y Grafana, etc.).
+## ✅ Resultados
 
-## 🚦 Estado del proyecto
+- Integración de cuatro módulos de sensores y una OLED con la ESP32-C3.
+- Transmisión automática de mediciones por Wi-Fi, con respuesta HTTP 201 y almacenamiento comprobado en MariaDB.
+- Base de datos con integridad referencial, preparada para varios dispositivos y usuarios.
+- Alertas locales en la OLED y remotas en Telegram.
+- Dashboard con indicadores, historial, promedios, alertas y mapa.
+- Algoritmo experimental de descanso con registro de sesiones.
+- Prototipo portátil con batería y carcasa impresa en 3D.
 
-**Etapa 1**
-- [x] Selección de variables biomédicas y sensores
-- [x] Diseño de la arquitectura por capas
-- [x] Selección de tecnologías y diagrama de arquitectura
-- [x] Diseño del prototipo wearable
+🎥 **Video de demostración:** [Ver en Google Drive](https://drive.google.com/drive/folders/1OEWUjHveLEJbOXB0Qqh_E2goC2qpLjB4)
 
-**Etapa 2**
-- [x] Montaje de MAX30102 y LM75BD en el ESP32 (bus I²C)
-- [x] Detección de sensores por I²C
-- [x] Lectura simultánea de luz roja, infrarroja y temperatura
-- [x] Análisis del ruido de la señal del MAX30102
-- [x] Conexión WiFi y servidor HTTP (respuesta 200 OK)
-- [x] Diseño de la base de datos
+## ⚠️ Limitaciones y trabajo a futuro
 
-**Próximos pasos**
-- [ ] Integrar el MPU6050
-- [ ] Calcular frecuencia cardíaca y SpO₂ a partir de las señales ópticas
-- [ ] Filtrado digital y diseño de una sujeción estable
-- [ ] Envío de datos por MQTT
-- [ ] Almacenamiento en InfluxDB y base relacional
-- [ ] Dashboard en Grafana y alertas por Telegram
-- [ ] Pruebas del módulo GPS (opcional)
+| Aspecto | Limitación o mejora propuesta |
+|---|---|
+| Frecuencia cardíaca y SpO₂ | Mejorar la estabilidad ante el movimiento y calibrar con más pruebas |
+| Temperatura | Mejorar el contacto térmico entre sensor y piel |
+| Ubicación | El GPS solo funciona en exteriores; optimizar la recepción satelital |
+| Alimentación | Medir el consumo y determinar la autonomía real de la batería |
+| Hardware | Fabricar una PCB personalizada (hoy solo hay una propuesta de diseño) |
+| Diseño físico | Reducir tamaño y mejorar la comodidad |
+| Comunicación | Incorporar HTTPS, reconexión y recuperación de datos |
+| Notificaciones | Ampliar los mecanismos de notificación remota |
+| Descanso | Validar el algoritmo en periodos largos de uso |
+| Seguridad | Proteger mejor los datos personales y las mediciones |
 
----
+## 💰 Análisis financiero
 
-## 👥 Equipo 9
+Estimaciones en MXN, no cotizaciones definitivas. Para el detalle completo consulta el reporte final.
+
+| Concepto | Valor |
+|---|---|
+| Hardware del prototipo (con IVA e imprevistos) | $1,837.44 |
+| Valor económico total del proyecto (con horas de trabajo) | $18,487.44 |
+| Costo variable por unidad (escenario de producto) | $2,104.00 |
+| Precio de venta hipotético (antes de IVA) | $3,000.00 |
+| Margen de contribución | $896.00 (29.87 %) |
+| Punto de equilibrio | 21 unidades |
+| ROI con 30 unidades vendidas | 10.63 % |
+
+| Escenario | Unidades | Utilidad o pérdida | ROI |
+|---|---|---|---|
+| Pesimista | 10 | −$9,274 | −23.61 % |
+| Base | 30 | $8,646 | 10.63 % |
+| Optimista | 50 | $26,566 | 21.52 % |
+
+El precio es una propuesta sin estudio de mercado, por lo que estos resultados son una aproximación preliminar y no una garantía de rentabilidad.
+
+## 🌱 Sustentabilidad (ODS)
+
+- **ODS 3, Salud y bienestar:** permite seguir variables básicas de salud y detectar a tiempo mediciones fuera de rango.
+- **ODS 9, Industria, innovación e infraestructura:** integra sensores, comunicación inalámbrica, bases de datos y visualización con hardware y software accesibles.
+- **ODS 10, Reducción de las desigualdades:** un monitoreo de bajo costo puede llegar a familias sin acceso a equipos especializados.
+
+## 🗓️ Evolución del proyecto
+
+| Etapa | Avance |
+|---|---|
+| Etapa 1 | Planteamiento, variables, arquitectura por capas y diseño del prototipo |
+| Etapa 2 | Pruebas de sensores por I2C, Wi-Fi y primeras peticiones HTTP |
+| Base de datos | Modelo ER y relacional, corrección a una tabla por tipo de medición y 3NF |
+| Etapa 3 | Integración del flujo completo, dashboard en Grafana y alertas |
+| Etapa 4 | Prototipo físico soldado con batería y carcasa 3D, alertas, descanso y cierre |
+| Reporte final | Documento con todo el proyecto y análisis financiero |
+
+## 👥 Equipo
 
 | Integrante | Matrícula |
 |---|---|
@@ -343,6 +354,16 @@ Reto-implementacion-de-internet/
 | Ana Teresa Ordoñez Espinosa | A01798485 |
 | Miguel Ángel Buendía | A01798876 |
 
-**Profesores:** David Higuera Rosales (etapas del reto) · Roberto Martínez Román (diseño de la base de datos)
-**Materia:** Implementación del Internet de las cosas
-**Institución:** Tecnológico de Monterrey
+**Profesor:** David Higuera · **Curso:** Implementación del Internet de las cosas · **Equipo 9**
+
+## 📌 Aviso importante
+
+RetoWearable es un **prototipo académico de monitoreo**. No sustituye instrumentos médicos certificados ni realiza diagnósticos clínicos. Los umbrales y algoritmos son de demostración y no son valores clínicos validados.
+
+---
+
+<div align="center">
+
+Hecho con ☕ y muchas soldaduras · Tecnológico de Monterrey, 2026
+
+</div>
